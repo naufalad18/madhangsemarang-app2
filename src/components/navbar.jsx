@@ -14,7 +14,7 @@ function Navbar() {
     <header className="bg-orange-600 text-white p-4 sticky top-0 z-50 shadow-md">
       <nav className="container mx-auto flex justify-between items-center">
         <a href="#beranda" className="text-2xl font-bold">
-          Madang Semarang
+          Madhang Semarang
         </a>
         
         <button onClick={toggleMenu} className="md:hidden text-2xl" aria-label="Buka Menu">
