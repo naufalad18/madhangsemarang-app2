@@ -9,19 +9,24 @@ function AdminPage() {
   const { token } = useAuth();
 
   const fetchAdminRestaurants = () => {
+    setLoading(true);
     fetch('http://127.0.0.1:8000/api/admin/restaurants', {
       headers: {
         'Accept': 'application/json',
         'Authorization': `Bearer ${token}`,
       },
     })
-    .then(response => response.json())
+    .then(response => {
+      if (!response.ok) throw new Error('Gagal memuat data admin.');
+      return response.json();
+    })
     .then(data => {
       setRestaurants(data);
       setLoading(false);
     })
     .catch(error => {
       console.error("Error fetching admin data:", error);
+      toast.error(error.message);
       setLoading(false);
     });
   };
@@ -34,7 +39,6 @@ function AdminPage() {
   
   const handleApprove = (restaurantId) => {
     const toastId = toast.loading('Menyetujui...');
-
     fetch(`http://127.0.0.1:8000/api/admin/restaurants/${restaurantId}/approve`, {
       method: 'PATCH',
       headers: {
@@ -45,7 +49,7 @@ function AdminPage() {
     .then(response => {
       if (response.ok) {
         toast.success('Restoran berhasil disetujui!', { id: toastId });
-        fetchAdminRestaurants();
+        fetchAdminRestaurants(); // Muat ulang data untuk memperbarui tabel
       } else {
         toast.error('Gagal menyetujui restoran.', { id: toastId });
       }
@@ -84,7 +88,13 @@ function AdminPage() {
                     {resto.status}
                   </span>
                 </td>
-                <td className="p-2">
+                <td className="p-2 flex gap-2 items-center">
+                  <Link 
+                    to={`/restoran/${resto.id}`}
+                    className="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600 text-sm whitespace-nowrap"
+                  >
+                    Lihat Detail
+                  </Link>
                   {resto.status === 'pending' && (
                     <button 
                       onClick={() => handleApprove(resto.id)}

@@ -13,19 +13,24 @@ function Navbar() {
   return (
     <header className="bg-orange-600 text-white p-4 sticky top-0 z-50 shadow-md">
       <nav className="container mx-auto flex justify-between items-center">
-        <a href="#beranda" className="text-2xl font-bold">
-          Madhang Semarang
+        {/* --- PERUBAHAN DI SINI: Tambahkan Logo --- */}
+        <a href="#beranda" className="flex items-center gap-3">
+          {/* Logo akan diambil dari folder 'public' */}
+          <img src="/logo.png" alt="Logo Madhang Semarang" className="h-8 w-8" /> 
+          <span className="text-2xl font-bold">Madhang Semarang</span>
         </a>
         
         <button onClick={toggleMenu} className="md:hidden text-2xl" aria-label="Buka Menu">
           <i className="fas fa-bars"></i>
         </button>
 
-        {/* --- Menu untuk Desktop --- */}
         <div className="hidden md:flex items-center space-x-6">
           <a href="#beranda" className="hover:text-orange-200">Beranda</a>
           <a href="#explore" className="hover:text-orange-200">Jelajah Rasa</a>
+          <a href="#forum" className="hover:text-orange-200">Ruang Warga</a>
+          <a href="#events" className="hover:text-orange-200">Agenda</a>
           <Link to="/suggest" className="hover:text-orange-200">Sarankan Tempat</Link>
+          
           {user ? (
             <>
               {user.is_admin === 1 && (
@@ -44,25 +49,26 @@ function Navbar() {
         </div>
       </nav>
 
-      {/* --- Menu untuk Mobile (Dropdown) --- */}
       {isMenuOpen && (
         <div className="md:hidden mt-4">
-          <a href="#beranda" className="block py-2 px-4 hover:bg-orange-700 rounded">Beranda</a>
-          <a href="#explore" className="block py-2 px-4 hover:bg-orange-700 rounded">Jelajah Rasa</a>
-          <Link to="/suggest" className="block py-2 px-4 hover:bg-orange-700 rounded">Sarankan Tempat</Link>
+          <a href="#beranda" className="block py-2 px-4 hover:bg-orange-700 rounded" onClick={toggleMenu}>Beranda</a>
+          <a href="#explore" className="block py-2 px-4 hover:bg-orange-700 rounded" onClick={toggleMenu}>Jelajah Rasa</a>
+          <a href="#forum" className="block py-2 px-4 hover:bg-orange-700 rounded" onClick={toggleMenu}>Ruang Warga</a>
+          <a href="#events" className="block py-2 px-4 hover:bg-orange-700 rounded" onClick={toggleMenu}>Agenda</a>
+          <Link to="/suggest" className="block py-2 px-4 hover:bg-orange-700 rounded" onClick={toggleMenu}>Sarankan Tempat</Link>
            <div className="border-t border-orange-500 mt-2 pt-2">
             {user ? (
                 <>
                   {user.is_admin === 1 && (
-                    <Link to="/admin/dashboard" className="block py-2 px-4 hover:bg-orange-700 rounded">Dasbor Admin</Link>
+                    <Link to="/admin/dashboard" className="block py-2 px-4 hover:bg-orange-700 rounded" onClick={toggleMenu}>Dasbor Admin</Link>
                   )}
                   <span className="block py-2 px-4 font-semibold">Halo, {user.name}</span>
-                  <button onClick={logout} className="w-full text-left block py-2 px-4 hover:bg-orange-700 rounded">
+                  <button onClick={() => { logout(); toggleMenu(); }} className="w-full text-left block py-2 px-4 hover:bg-orange-700 rounded">
                     Logout
                   </button>
                 </>
               ) : (
-                <Link to="/login" className="block py-2 px-4 hover:bg-orange-700 rounded">Login</Link>
+                <Link to="/login" className="block py-2 px-4 hover:bg-orange-700 rounded" onClick={toggleMenu}>Login</Link>
               )}
            </div>
         </div>

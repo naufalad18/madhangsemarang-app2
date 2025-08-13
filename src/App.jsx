@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'; // 1. Import useRef
+import React, { useState, useEffect, useRef } from 'react';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import EditorsChoice from './components/EditorsChoice';
@@ -7,13 +7,12 @@ import ForumSection from './components/ForumSection';
 import AgendaSection from './components/AgendaSection';
 import Footer from './components/Footer';
 import { Toaster } from 'react-hot-toast';
+import AudioPlayer from './components/AudioPlayer'; // 1. Import AudioPlayer
 
 function App() {
   const [allRestaurants, setAllRestaurants] = useState([]);
   const [displayedRestaurants, setDisplayedRestaurants] = useState([]);
   const [activeCategory, setActiveCategory] = useState('Semua');
-
-  // 2. Buat sebuah "penanda" (ref) untuk menunjuk ke section jelajah rasa
   const exploreSectionRef = useRef(null);
 
   useEffect(() => {
@@ -36,9 +35,8 @@ function App() {
       );
     }
     setDisplayedRestaurants(filtered);
-    setActiveCategory('Semua'); // Reset filter kategori saat mencari
+    setActiveCategory('Semua');
 
-    // 3. Setelah mencari, perintahkan layar untuk scroll ke penanda
     if (exploreSectionRef.current) {
         exploreSectionRef.current.scrollIntoView({ behavior: 'smooth' });
     }
@@ -57,16 +55,17 @@ function App() {
   return (
     <div>
       <Toaster position="top-center" reverseOrder={false} />
+      <AudioPlayer /> {/* 2. Tambahkan AudioPlayer di sini */}
       <Navbar />
       <main>
         <HeroSection onSearch={handleSearch} />
         <EditorsChoice />
-        {/* 4. Kirim "penanda" (ref) ini ke komponen ExploreSection */}
         <ExploreSection 
           ref={exploreSectionRef}
           restaurants={displayedRestaurants} 
           onFilter={handleFilter}
-          activeCategory={activeCategory} 
+          activeCategory={activeCategory}
+          allRestaurants={allRestaurants}
         />
         <ForumSection />
         <AgendaSection />

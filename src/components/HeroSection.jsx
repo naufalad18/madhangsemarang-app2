@@ -1,11 +1,29 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
-// Komponen ini sekarang menerima prop 'onSearch'
 function HeroSection({ onSearch }) {
   const [searchTerm, setSearchTerm] = useState('');
+  
+  // 1. Siapkan state untuk animasi
+  const fullTagline = "Jelajahi Rasa Asli Kota Semarang.";
+  const [tagline, setTagline] = useState('');
+  const [index, setIndex] = useState(0);
+
+  // 2. Gunakan useEffect untuk menjalankan animasi saat komponen dimuat
+  useEffect(() => {
+    // Hentikan jika semua teks sudah diketik
+    if (index >= fullTagline.length) return;
+
+    // Tambahkan satu huruf setiap 100 milidetik
+    const timeoutId = setTimeout(() => {
+      setTagline(currentTagline => currentTagline + fullTagline.charAt(index));
+      setIndex(currentIndex => currentIndex + 1);
+    }, 100);
+
+    // Membersihkan timeout saat komponen di-unmount atau di-render ulang
+    return () => clearTimeout(timeoutId);
+  }, [index]); // Efek ini akan berjalan setiap kali index berubah
 
   const handleSearchClick = () => {
-    // Panggil fungsi onSearch dari induk dan kirimkan isi pencarian
     onSearch(searchTerm);
   };
 
@@ -15,10 +33,21 @@ function HeroSection({ onSearch }) {
 
   return (
     <section id="beranda" style={heroStyle} className="h-[400px] bg-cover bg-center flex items-center justify-center text-white">
-      <div className="text-center p-4">
-        <h1 className="text-4xl md:text-5xl font-bold mb-4">Temukan Surga Kuliner Semarang</h1>
-        <p className="mb-6 max-w-lg mx-auto">Satu tempat untuk semua informasi kuliner, dari warung legendaris hingga kafe kekinian.</p>
-        <div className="relative max-w-md mx-auto">
+      <div className="p-4 flex flex-col items-center">
+        
+        <div className="mb-6 h-24 md:h-20 flex items-center justify-center">
+          <h1 className="text-4xl md:text-5xl font-bold italic text-orange-200 text-center">
+            {/* 3. Tampilkan tagline yang sedang diketik & kursor */}
+            <span>{tagline}</span>
+            <span className="animate-blink">|</span>
+          </h1>
+        </div>
+
+        <p className="mb-6 max-w-lg text-center">
+          Madhang Semarang adalah sebuah platform digital berbasis web yang didedikasikan untuk menjadi direktori kuliner terlengkap dan pusat komunitas pecinta makanan di Kota Semarang.
+        </p>
+        
+        <div className="relative max-w-md mx-auto w-full">
           <input 
             type="text" 
             placeholder="Cari soto, lumpia, atau nasi ayam..." 
