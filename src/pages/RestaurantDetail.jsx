@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import toast from 'react-hot-toast';
+import SkeletonLoader from '../components/SkeletonLoader';
 
 function RestaurantDetail() {
   const { id } = useParams();
@@ -9,13 +10,10 @@ function RestaurantDetail() {
   const navigate = useNavigate();
   const [restaurant, setRestaurant] = useState(null);
   const [loading, setLoading] = useState(true);
-  
-  // State untuk form ulasan baru
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Fungsi untuk mengambil data detail restoran dari API
   const fetchRestaurantDetails = () => {
     setLoading(true);
     fetch(`http://127.0.0.1:8000/api/restaurants/${id}`)
@@ -34,12 +32,11 @@ function RestaurantDetail() {
       });
   };
 
-  // Jalankan fungsi fetch saat halaman pertama kali dimuat
   useEffect(() => {
+    window.scrollTo(0, 0);
     fetchRestaurantDetails();
   }, [id]);
 
-  // Fungsi untuk mengirim ulasan baru
   const handleReviewSubmit = (event) => {
     event.preventDefault();
     if (comment.trim() === '' || !token) return;
@@ -60,7 +57,7 @@ function RestaurantDetail() {
     .then(response => {
       if (response.ok) {
         toast.success('Ulasan berhasil dikirim!', { id: toastId });
-        fetchRestaurantDetails(); // Muat ulang data untuk menampilkan ulasan baru
+        fetchRestaurantDetails();
         setComment('');
         setRating(5);
       } else {
@@ -72,7 +69,6 @@ function RestaurantDetail() {
     });
   };
 
-  // Fungsi untuk menghapus restoran (hanya admin)
   const handleDelete = () => {
     if (!window.confirm('Apakah Anda yakin ingin menghapus restoran ini?')) return;
     fetch(`http://127.0.0.1:8000/api/restaurants/delete/${restaurant.id}`, {
@@ -88,12 +84,22 @@ function RestaurantDetail() {
     });
   };
 
-  if (loading) return <div className="container mx-auto p-8 text-center">Loading...</div>;
+  if (loading) return <SkeletonLoader />;
   if (!restaurant) return <div className="container mx-auto p-8 text-center"><h1>404</h1><p>Restoran tidak ditemukan.</p><Link to="/" className="text-orange-600">Kembali ke Beranda</Link></div>;
+
+  const imageUrl = restaurant.image_url 
+    ? `http://127.0.0.1:8000/storage/${restaurant.image_url}` 
+    : 'https://placehold.co/1200x600';
 
   return (
     <div className="container mx-auto p-4 md:p-8">
-      <Link to="/" className="text-orange-600 hover:underline mb-6 inline-block">&larr; Kembali ke Daftar</Link>
+      <button 
+        onClick={() => navigate(-1)} 
+        className="inline-flex items-center gap-2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold px-4 py-2 rounded-full mb-6 transition"
+      >
+        <i className="fas fa-arrow-left"></i>
+        Kembali
+      </button>
       
       <div className="bg-white p-6 rounded-lg shadow-md mb-8">
           <div className="flex justify-between items-start">
@@ -112,11 +118,20 @@ function RestaurantDetail() {
               </div>
             )}
           </div>
-          <img src={restaurant.image_url || 'https://placehold.co/1200x600'} alt={restaurant.name} className="w-full h-64 object-cover rounded-lg shadow-lg my-4" />
+          <img src={imageUrl} alt={restaurant.name} className="w-full h-64 object-cover rounded-lg shadow-lg my-4" />
           <p className="mt-4">{restaurant.description}</p>
+          
+          <div className="border-t mt-6 pt-4">
+              <h3 className="font-bold text-lg mb-2">Informasi Detail</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                  {restaurant.operating_hours && <div><strong>Jam Buka:</strong> {restaurant.operating_hours}</div>}
+                  {restaurant.price_range && <div><strong>Rentang Harga:</strong> {restaurant.price_range}</div>}
+                  {restaurant.contact_number && <div><strong>Kontak:</strong> {restaurant.contact_number}</div>}
+                  {restaurant.website_url && <div><strong>Website/Sosmed:</strong> <a href={restaurant.website_url} target="_blank" rel="noopener noreferrer" className="text-orange-600 hover:underline">{restaurant.website_url}</a></div>}
+              </div>
+          </div>
       </div>
 
-      {/* Bagian Form Ulasan (hanya muncul jika user login) */}
       {user && (
         <div className="bg-white p-6 rounded-lg shadow-md mb-8">
           <h2 className="text-2xl font-bold mb-4">Tulis Ulasan Anda</h2>
@@ -136,7 +151,6 @@ function RestaurantDetail() {
         </div>
       )}
 
-      {/* Bagian Daftar Ulasan */}
       <div className="bg-white p-6 rounded-lg shadow-md">
         <h2 className="text-2xl font-bold mb-4">Ulasan ({restaurant.reviews.length})</h2>
         <div className="space-y-4">

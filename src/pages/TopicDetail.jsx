@@ -1,10 +1,32 @@
+// File: src/pages/TopicDetail.jsx
+
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom'; // 1. Import useNavigate
 import { useAuth } from '../contexts/AuthContext';
+import toast from 'react-hot-toast';
+
+// Komponen Skeleton khusus untuk halaman detail topik
+function TopicSkeletonLoader() {
+  return (
+    <div className="container mx-auto p-4 md:p-8 max-w-3xl animate-pulse">
+      <div className="bg-gray-200 h-10 w-48 rounded-full mb-6"></div>
+      <div className="bg-white p-6 rounded-lg shadow-md mb-8">
+        <div className="bg-gray-200 h-10 w-3/4 rounded mb-2"></div>
+        <div className="bg-gray-200 h-4 w-1/2 rounded"></div>
+      </div>
+      <div className="bg-gray-200 h-8 w-1/3 rounded mb-4"></div>
+      <div className="space-y-4">
+        <div className="bg-white p-4 rounded-lg shadow h-24"></div>
+        <div className="bg-white p-4 rounded-lg shadow h-24"></div>
+      </div>
+    </div>
+  );
+}
 
 function TopicDetail() {
   const { id } = useParams();
   const { user, token } = useAuth();
+  const navigate = useNavigate(); // 2. Inisialisasi hook navigate
   const [topic, setTopic] = useState(null);
   const [loading, setLoading] = useState(true);
   const [newComment, setNewComment] = useState('');
@@ -24,6 +46,7 @@ function TopicDetail() {
   };
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     fetchTopicDetails();
   }, [id]);
 
@@ -45,24 +68,29 @@ function TopicDetail() {
     })
     .then(response => response.json())
     .then(newCommentData => {
-      // --- PERUBAHAN UTAMA DI SINI ---
-      // Daripada fetch ulang, kita langsung update state yang ada
       setTopic(prevTopic => ({
-        ...prevTopic, // Salin semua data topik yang lama
-        // Ganti array comments dengan array lama + komentar baru dari API
+        ...prevTopic,
         comments: [...prevTopic.comments, newCommentData] 
       }));
-      setNewComment(''); // Kosongkan form
+      setNewComment('');
     })
     .catch(error => console.error("Error posting comment:", error));
   };
 
-  if (loading) return <div className="container mx-auto p-8 text-center">Loading...</div>;
+  if (loading) return <TopicSkeletonLoader />;
   if (!topic) return <div className="container mx-auto p-8 text-center">Topik tidak ditemukan.</div>;
 
   return (
     <div className="container mx-auto p-4 md:p-8 max-w-3xl">
-      <Link to="/" className="text-orange-600 hover:underline mb-6 inline-block">&larr; Kembali ke Forum</Link>
+      {/* --- PERUBAHAN DI SINI --- */}
+      <button 
+        onClick={() => navigate(-1)} 
+        className="inline-flex items-center gap-2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold px-4 py-2 rounded-full mb-6 transition"
+      >
+        <i className="fas fa-arrow-left"></i>
+        Kembali
+      </button>
+
       <div className="bg-white p-6 rounded-lg shadow-md mb-8">
         <h1 className="text-3xl font-bold mb-2">{topic.title}</h1>
         <p className="text-sm text-gray-500">Dibuat oleh: <strong>{topic.user.name}</strong></p>

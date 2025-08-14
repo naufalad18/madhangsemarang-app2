@@ -1,10 +1,8 @@
-import React, { forwardRef } from 'react'; // 1. Import forwardRef
+import React, { forwardRef } from 'react';
 import RestoListItem from './RestoListItem';
 
-// 2. Bungkus komponen dengan forwardRef agar bisa menerima "penanda"
 const ExploreSection = forwardRef(({ restaurants, onFilter, activeCategory }, ref) => {
   return (
-    // 3. Pasang "penanda" (ref) di elemen section utama
     <section id="explore" className="bg-gray-100 py-12" ref={ref}>
       <div className="container mx-auto p-4">
         <h2 className="text-3xl font-bold mb-6 text-center">Jelajah Rasa</h2>
@@ -37,15 +35,23 @@ const ExploreSection = forwardRef(({ restaurants, onFilter, activeCategory }, re
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {restaurants.map((resto) => (
-            <RestoListItem 
-              key={resto.id}
-              id={resto.id}
-              image={resto.image_url}
-              name={resto.name}
-              location={resto.location}
-            />
-          ))}
+          {restaurants.map((resto) => {
+            // --- PERBAIKAN DI SINI ---
+            // Buat URL gambar yang lengkap sebelum dikirim ke RestoListItem
+            const imageUrl = resto.image_url 
+              ? `http://127.0.0.1:8000/storage/${resto.image_url}` 
+              : `https://placehold.co/100x100?text=${resto.name}`;
+
+            return (
+              <RestoListItem 
+                key={resto.id}
+                id={resto.id}
+                image={imageUrl} // Kirim URL yang sudah lengkap
+                name={resto.name}
+                location={resto.location}
+              />
+            )
+          })}
         </div>
       </div>
     </section>
