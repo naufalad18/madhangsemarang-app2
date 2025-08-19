@@ -89,7 +89,7 @@ function ForumSection() {
             name={topic.user ? topic.user.name : 'User'} // Ambil nama asli jika ada
             time={new Date(topic.created_at).toLocaleString('id-ID')}
             title={topic.title}
-            replyCount={topic.comments ? topic.comments.length : 0} // Ambil jumlah komentar
+            replyCount={topic.comments_count}  // Ambil jumlah komentar
           />
         ))}
       </div>
