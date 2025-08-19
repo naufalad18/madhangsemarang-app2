@@ -13,6 +13,8 @@ import EditRestaurantPage from './pages/EditRestaurantPage.jsx';
 import SuggestPage from './pages/SuggestPage.jsx';
 import AdminPage from './pages/AdminPage.jsx'; // Import halaman admin
 import { AuthProvider } from './contexts/AuthContext.jsx';
+import EditEventPage from './pages/EditEventPage.jsx';
+import SuggestEventPage from './pages/SuggestEventPage.jsx';
 
 const router = createBrowserRouter([
   { path: "/", element: <App /> },
@@ -26,7 +28,15 @@ const router = createBrowserRouter([
   { 
     path: "/admin/dashboard", 
     element: <AdminPage /> 
-  }, // Pastikan ada koma di sini
+  }, 
+  {
+    path: "/admin/events/edit/:id",
+    element: <EditEventPage />,
+  },// Pastikan ada koma di sini
+  {
+    path: "/suggest-event",
+    element: <SuggestEventPage />,
+  },
 ]);
 
 ReactDOM.createRoot(document.getElementById('root')).render(
