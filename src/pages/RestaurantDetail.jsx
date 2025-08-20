@@ -4,6 +4,69 @@ import { useAuth } from '../contexts/AuthContext';
 import toast from 'react-hot-toast';
 import SkeletonLoader from '../components/SkeletonLoader';
 
+// Komponen untuk Form Unggah Foto
+function PhotoUploadForm({ restaurantId, token, onUploadSuccess }) {
+  const [imageFile, setImageFile] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleFileChange = (e) => {
+    setImageFile(e.target.files[0]);
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (!imageFile) {
+      toast.error('Silakan pilih file foto terlebih dahulu.');
+      return;
+    }
+    setIsSubmitting(true);
+    const toastId = toast.loading('Mengunggah foto...');
+
+    const formData = new FormData();
+    formData.append('restaurant_id', restaurantId);
+    formData.append('image', imageFile);
+
+    try {
+      const response = await fetch('http://127.0.0.1:8000/api/restaurants/photos', {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: formData,
+      });
+      if (!response.ok) throw new Error('Gagal mengunggah foto.');
+      
+      toast.success('Foto berhasil diunggah!', { id: toastId });
+      onUploadSuccess();
+      setImageFile(null);
+      event.target.reset();
+    } catch (error) {
+      toast.error(error.message, { id: toastId });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="bg-gray-50 p-4 rounded-lg mt-4">
+      <label htmlFor="photo-upload" className="block font-semibold mb-2">Tambah Foto Baru</label>
+      <div className="flex gap-2">
+        <input 
+          type="file" 
+          id="photo-upload" 
+          onChange={handleFileChange}
+          className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100"
+          required
+        />
+        <button type="submit" className="px-4 py-2 bg-orange-500 text-white rounded-full font-semibold text-sm whitespace-nowrap" disabled={isSubmitting}>
+          {isSubmitting ? 'Mengunggah...' : 'Unggah'}
+        </button>
+      </div>
+    </form>
+  );
+}
+
 function RestaurantDetail() {
   const { id } = useParams();
   const { user, token } = useAuth();
@@ -18,7 +81,7 @@ function RestaurantDetail() {
     setLoading(true);
     fetch(`http://127.0.0.1:8000/api/restaurants/${id}`)
       .then(response => {
-        if (!response.ok) throw new Error('Restaurant not found');
+        if (!response.ok) throw new Error('Restoran tidak ditemukan');
         return response.json();
       })
       .then(data => {
@@ -118,7 +181,7 @@ function RestaurantDetail() {
               </div>
             )}
           </div>
-          <img src={imageUrl} alt={restaurant.name} className="w-full h-64 object-cover rounded-lg shadow-lg my-4" />
+          <img src={imageUrl} alt={restaurant.name} className="w-full max-h-[400px] object-cover rounded-lg shadow-lg my-4" />
           <p className="mt-4">{restaurant.description}</p>
           
           <div className="border-t mt-6 pt-4">
@@ -130,6 +193,26 @@ function RestaurantDetail() {
                   {restaurant.website_url && <div><strong>Website/Sosmed:</strong> <a href={restaurant.website_url} target="_blank" rel="noopener noreferrer" className="text-orange-600 hover:underline">{restaurant.website_url}</a></div>}
               </div>
           </div>
+      </div>
+
+      {/* --- BAGIAN GALERI FOTO (DENGAN PERBAIKAN UKURAN) --- */}
+      <div className="bg-white p-6 rounded-lg shadow-md mb-8">
+        <h2 className="text-2xl font-bold mb-4">Galeri dari Pengunjung</h2>
+        <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          {restaurant.photos && restaurant.photos.map(photo => (
+            <div key={photo.id} className="aspect-w-1 aspect-h-1">
+              <img 
+                src={`http://127.0.0.1:8000/storage/${photo.image_path}`} 
+                alt={`Foto dari ${photo.user ? photo.user.name : 'Pengunjung'}`}
+                className="w-full h-full object-cover rounded-lg shadow"
+              />
+            </div>
+          ))}
+        </div>
+        {(!restaurant.photos || restaurant.photos.length === 0) && (
+          <p className="text-gray-500">Belum ada foto dari pengunjung.</p>
+        )}
+        {user && <PhotoUploadForm restaurantId={id} token={token} onUploadSuccess={fetchRestaurantDetails} />}
       </div>
 
       {user && (
@@ -157,7 +240,7 @@ function RestaurantDetail() {
           {restaurant.reviews && restaurant.reviews.map(review => (
             <div key={review.id} className="border-b pb-4">
               <div className="flex items-center mb-1">
-                <span className="font-bold">{review.user.name}</span>
+                <span className="font-bold">{review.user ? review.user.name : 'Pengguna Anonim'}</span>
                 <span className="text-yellow-400 ml-4">{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}</span>
               </div>
               <p className="text-gray-700">{review.comment}</p>
