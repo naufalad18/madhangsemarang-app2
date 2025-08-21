@@ -28,7 +28,7 @@ function AudioPlayer() {
   return (
     <div>
       {/* Elemen audio yang tersembunyi */}
-      <audio ref={audioRef} src="/semarang.mp3" loop />
+      <audio ref={audioRef} src="/dj-jawa.mp3" loop />
 
       {/* Tombol yang akan muncul di pojok kanan bawah */}
       <button 

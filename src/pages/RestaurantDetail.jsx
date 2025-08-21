@@ -134,9 +134,13 @@ function RestaurantDetail() {
 
   const handleDelete = () => {
     if (!window.confirm('Apakah Anda yakin ingin menghapus restoran ini?')) return;
+
     fetch(`http://127.0.0.1:8000/api/restaurants/delete/${restaurant.id}`, {
-      method: 'POST',
-      headers: { 'Accept': 'application/json', 'Authorization': `Bearer ${token}` },
+      method: 'POST', // Gunakan POST sebagai workaround
+      headers: { 
+        'Accept': 'application/json', 
+        'Authorization': `Bearer ${token}` 
+      },
     }).then(response => {
       if (response.ok) {
         toast.success('Restoran berhasil dihapus!');
